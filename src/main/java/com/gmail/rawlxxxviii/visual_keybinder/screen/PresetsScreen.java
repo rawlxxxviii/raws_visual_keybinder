@@ -29,7 +29,7 @@ public class PresetsScreen extends OptionsSubScreen {
     private com.gmail.rawlxxxviii.visual_keybinder.ui_list.KeyPresetOptionsList KeyPresetOptionsList;
 
     public PresetsScreen(Screen screen, Options options) {
-        super(screen, options, Component.literal("Keybinding presets"));
+        super(screen, options, Component.translatable("raws_visual_keybinder.screen.presets.title"));
     }
 
     @Override
@@ -60,13 +60,13 @@ public class PresetsScreen extends OptionsSubScreen {
                         uiTop,
                         uiWidth - 100 - 10,
                         20,
-                        Component.literal("new preset name")
+                        Component.translatable("raws_visual_keybinder.edit_box.new_preset_name")
                 )
         );
 
         saveNewPresetButton = addRenderableWidget(
                 new Button.Builder(
-                        Component.literal("Save preset"),
+                        Component.translatable("raws_visual_keybinder.button.save_preset"),
                         (button) -> savePreset(newPresetNameEditBox.getValue())
                 )
                 .pos(newPresetNameEditBox.getX() + newPresetNameEditBox.getWidth() + 10, uiTop)
@@ -173,7 +173,7 @@ public class PresetsScreen extends OptionsSubScreen {
         if(this.newPresetNameEditBox.getValue().isEmpty()){
             guiGraphics.drawString(
                     font,
-                    Component.literal("Preset name"),
+                    Component.translatable("raws_visual_keybinder.edit_box.preset_name"),
                     newPresetNameEditBox.getX() + 4,
                     newPresetNameEditBox.getY() + 6,
                     Color.darkGray.getRGB()

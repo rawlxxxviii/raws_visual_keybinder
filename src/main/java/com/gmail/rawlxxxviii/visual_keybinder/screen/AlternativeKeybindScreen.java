@@ -86,7 +86,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
 
     public AlternativeKeybindScreen(Screen screen, Options options) {
-        super(screen, options, Component.literal("Visual keybinder"));
+        super(screen, options, Component.translatable("key.raws_visual_keybinder.category"));
 
         getKeyboardLayouts();
     }
@@ -139,7 +139,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
         addRenderableWidget(
                 new Button.Builder(
-                    Component.literal("Presets").withStyle(ChatFormatting.WHITE),
+                    Component.translatable("raws_visual_keybinder.button.presets").withStyle(ChatFormatting.WHITE),
                     (button) -> Minecraft.getInstance().setScreen(new PresetsScreen(this, options))
                 )
                 .pos(5, height - 25)
@@ -170,7 +170,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                         defaultListTop - FILTERS_HEIGHT,
                         (defaultListWidth / 2) - 5,
                         20,
-                        Component.literal("Name filter")
+                        Component.translatable("raws_visual_keybinder.edit_box.filter_name")
                 )
         );
 
@@ -181,7 +181,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                         defaultListTop - FILTERS_HEIGHT,
                         defaultListWidth / 2,
                         20,
-                        Component.literal("Category filter")
+                        Component.translatable("raws_visual_keybinder.edit_box.filter_category")
                 )
         );
         keyMappingCategoryFilterEditBox.setTextColor(CATEGORY_COLOR);
@@ -451,7 +451,11 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         guiGraphics.drawCenteredString( this.font, this.title, this.width / 2, 8, 16777215);
 
         if(activeKeyboardLayout == null){
-            rotateLayoutButton.setMessage(Component.literal(keyboardLayouts.isEmpty() ? "No layouts.." : "Select layout"));
+            rotateLayoutButton.setMessage(
+                keyboardLayouts.isEmpty()
+                    ? Component.translatable("raws_visual_keybinder.layouts.no_layouts")
+                    : Component.translatable("raws_visual_keybinder.layouts.select_layout")
+            );
         }else{
             rotateLayoutButton.setMessage(Component.literal(activeKeyboardLayout.getName().getString())
                     .append(" " + (getActiveKeyboardLayoutIndex() + 1) + "/" + keyboardLayouts.size() ));
@@ -471,7 +475,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                     var keyMappings = keyButton.getKeymappings();
 
                     if(keyMappings.length == 0){
-                        componentList.add(Component.literal( "No bindings").withStyle(ChatFormatting.DARK_GRAY));
+                        componentList.add(Component.translatable( "raws_visual_keybinder.list.no_bindings").withStyle(ChatFormatting.DARK_GRAY));
                     }else{
                         componentList.add(Component.literal(""));
                         for (var keymapping : keyMappings){
@@ -491,7 +495,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                         if(keyInfoEntry.getResetButton().isHoveredOrFocused()){
                             guiGraphics. renderTooltip(font,Component.translatable("controls.reset"),mouseX,mouseY);
                         } else if (keyInfoEntry.getChangeButton().isHoveredOrFocused()) {
-                            guiGraphics.renderTooltip(font,Component.literal("Change binding"),mouseX,mouseY);
+                            guiGraphics.renderTooltip(font,Component.translatable("raws_visual_keybinder.tooltip.button_change_binding"),mouseX,mouseY);
                         }
                     }
                 });
@@ -501,7 +505,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                     if(keyInfoEntry.getResetButton().isHoveredOrFocused()){
                         guiGraphics.renderTooltip(font,Component.translatable("controls.reset"),mouseX,mouseY);
                     } else if (keyInfoEntry.getChangeButton().isHoveredOrFocused()) {
-                        guiGraphics.renderTooltip(font,Component.literal("Change binding"),mouseX,mouseY);
+                        guiGraphics.renderTooltip(font,Component.translatable("raws_visual_keybinder.tooltip.button_change_binding"),mouseX,mouseY);
                     }
                 }
             });
@@ -511,7 +515,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         if(this.keyMappingNameFilterEditBox.getValue().isEmpty()){
             guiGraphics.drawString(
                     font,
-                    Component.literal("Filter name"),
+                    Component.translatable("raws_visual_keybinder.edit_box.filter_name"),
                     defaultListLeft + 4,
                     PAGE_PADDING_TOP + 6,
                     Color.darkGray.getRGB()
@@ -521,7 +525,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         if(this.keyMappingCategoryFilterEditBox.getValue().isEmpty()){
             guiGraphics.drawString(
                     font,
-                    Component.literal("Filter category "),
+                    Component.translatable("raws_visual_keybinder.edit_box.filter_category"),
                     defaultListLeft + (defaultListWidth / 2) + 4,
                     PAGE_PADDING_TOP + 6,
                     Color.darkGray.getRGB()
@@ -535,7 +539,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     public void renderNoSelectionInfo(GuiGraphics guiGraphics, int p_193992_, int p_193993_, float p_193994_) {
         guiGraphics.drawString(
             font,
-            Component.literal("Select a key to view/edit bindings"),
+            Component.translatable("raws_visual_keybinder.no_key_selected"),
             detailsListLeft + 10,
             defaultListTop + 30 ,
             Color.GRAY.getRGB()

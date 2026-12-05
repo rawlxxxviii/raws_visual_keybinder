@@ -63,7 +63,7 @@ public class KeyDetailsList extends ContainerObjectSelectionList<KeyDetailsList.
         this.addEntry(new DetailsListTitleEntry(hasConflicts));
 
         if(keyMappings.length == 0){
-            this.addEntry(new TitleEntry( Component.literal("No bindings"), Color.GRAY.getRGB()));
+            this.addEntry(new TitleEntry( Component.translatable("raws_visual_keybinder.list.no_bindings"), Color.GRAY.getRGB()));
         }
 
         String c = null;
@@ -364,11 +364,11 @@ public class KeyDetailsList extends ContainerObjectSelectionList<KeyDetailsList.
             guiGraphics.drawString(minecraft.font, Component.translatable(key.getName()), getLeft() + 5, (p_193925_ + p_193928_ / 2), 16777215);
             if(ClientConfig.displayConflictContext.get() && getWidth() > 170 ){
                 if(key.getKeyConflictContext() == KeyConflictContext.GUI){
-                    guiGraphics.drawString(minecraft.font, Component.literal("In GUI"), getRight()-75, p_193925_ + p_193928_ / 2 , Color.DARK_GRAY.getRGB());
+                    guiGraphics.drawString(minecraft.font, Component.translatable("raws_visual_keybinder.display_conflict.gui"), getRight()-75, p_193925_ + p_193928_ / 2 , Color.DARK_GRAY.getRGB());
                 } else if (key.getKeyConflictContext() == KeyConflictContext.IN_GAME) {
-                    guiGraphics.drawString(minecraft.font, Component.literal("In game"), getRight()-75, p_193925_ + p_193928_ / 2 , Color.DARK_GRAY.getRGB());
+                    guiGraphics.drawString(minecraft.font, Component.translatable("raws_visual_keybinder.display_conflict.game"), getRight()-75, p_193925_ + p_193928_ / 2 , Color.DARK_GRAY.getRGB());
                 }else{
-                    guiGraphics.drawString(minecraft.font, Component.literal("In game and GUI"), getRight()-105, p_193925_ + p_193928_ / 2 , Color.DARK_GRAY.getRGB());
+                    guiGraphics.drawString(minecraft.font, Component.translatable("raws_visual_keybinder.display_conflict.universal"), getRight()-105, p_193925_ + p_193928_ / 2 , Color.DARK_GRAY.getRGB());
                 }
             }
 
@@ -454,7 +454,7 @@ public class KeyDetailsList extends ContainerObjectSelectionList<KeyDetailsList.
 
             this.changeButton =
                 new Button.Builder(
-                        Component.literal("Edit"),
+                        Component.translatable("raws_visual_keybinder.tooltip.button_edit"),
                         (p_193939_) -> KeyDetailsList.this.parentScreen.setKeyMappingToChange(key)
                 )
                 .pos(0,0)
@@ -496,7 +496,9 @@ public class KeyDetailsList extends ContainerObjectSelectionList<KeyDetailsList.
             this.changeButton.setWidth( Math.max(40, Math.min(120, (int) ((float)getWidth() *.4F) )) );
             this.changeButton.setY(p_193925_);
             this.changeButton.setFGColor(isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR:Color.white.getRGB());
-            this.changeButton.setMessage(parentScreen.getKeyMappingToChange() == key ? Component.literal("> ... <") : this.key.getTranslatedKeyMessage());
+            this.changeButton.setMessage(parentScreen.getKeyMappingToChange() == key
+                ? Component.translatable("raws_visual_keybinder.button.listening")
+                : this.key.getTranslatedKeyMessage());
             this.changeButton.render(guiGraphics, p_193929_, p_193930_, p_193932_);
 
             this.resetButton.setX(this.changeButton.getX() + this.changeButton.getWidth() + 3);

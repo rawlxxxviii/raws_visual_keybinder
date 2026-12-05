@@ -147,14 +147,14 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
 
             int buttonWidth = 50;
 
-            this.saveButton = new Button.Builder(Component.literal("Save"),
+            this.saveButton = new Button.Builder(Component.translatable("raws_visual_keybinder.screen.presets.save"),
                     (p_193939_) -> parentScreen.savePreset(keybindingPreset.getName()))
                     .pos(getRight() - (buttonWidth + 5) * 3 , 0)
                     .size(buttonWidth , 20)
                     .build();
             this.saveButton.active = !keybindingPreset.isReadOnly();
 
-            this.loadButton = new Button.Builder(Component.literal("Load"),
+            this.loadButton = new Button.Builder(Component.translatable("raws_visual_keybinder.screen.presets.load"),
                     (p_193939_) -> parentScreen.loadPreset(keybindingPreset.getName()))
                     .pos(getRight() - (buttonWidth + 5) * 2, 0)
                     .size(buttonWidth , 20)
@@ -163,7 +163,7 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
 
 
             this.deleteButton = new Button.Builder(
-                    Component.literal("Delete"),
+                    Component.translatable("raws_visual_keybinder.screen.presets.delete"),
                     (p_193935_) -> parentScreen.deletePreset(keybindingPreset.getName())
                 )
                 .pos(getRight() - buttonWidth - 5, 0)
@@ -275,7 +275,7 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
 
             int buttonWidth = 50;
             this.button = new Button.Builder(
-                    Component.literal("Unbind"),
+                    Component.translatable("raws_visual_keybinder.tooltip.button_unbind"),
                     (p_193939_) -> parentScreen.unbindAll()
             )
             .pos(getRight() - (buttonWidth + 5) * 3 , 0)
@@ -294,7 +294,7 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
 
             guiGraphics.drawString(
                     parentScreen.getMinecraft().font,
-                    Component.literal("Unbind all keybindings"),
+                    Component.translatable("raws_visual_keybinder.screen.presets.unbind_all"),
                     getRowLeft() + 5,
                     getRowTop(p_193924_) + 6,
                     parentScreen.hasBoundBindings() ? Color.LIGHT_GRAY.getRGB() : AlternativeKeybindScreen.ACTIVE_COLOR
@@ -444,7 +444,7 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
 
             int buttonWidth = 50;
             this.button = new Button.Builder(
-                    Component.literal("Reset"),
+                    Component.translatable("raws_visual_keybinder.tooltip.button_reset"),
                     (p_193939_) ->parentScreen.resetAll()
             )
             .pos(getRight() - (buttonWidth + 5) * 3 , 0)
@@ -465,7 +465,7 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
 
             guiGraphics.drawString(
                     parentScreen.getMinecraft().font,
-                    Component.literal("Reset to defaults"),
+                    Component.translatable("raws_visual_keybinder.screen.presets.reset_to_defaults"),
                     getRowLeft() + 5,
                     getRowTop(p_193924_) + 6,
                      parentScreen.hasNonDefaultBindings() ? Color.LIGHT_GRAY.getRGB() : AlternativeKeybindScreen.ACTIVE_COLOR

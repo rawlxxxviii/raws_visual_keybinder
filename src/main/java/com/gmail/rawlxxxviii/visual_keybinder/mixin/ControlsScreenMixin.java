@@ -37,7 +37,7 @@ public abstract class ControlsScreenMixin extends OptionsSubScreen {
                 512,512,
                 (p_97538_) -> this.minecraft.setScreen(new AlternativeKeybindScreen(this, this.options)),
 
-                Component.literal("Visual keybinder")
+                Component.translatable("key.raws_visual_keybinder.category")
         );
         button.setTooltip(Tooltip.create(button.getMessage()));
 

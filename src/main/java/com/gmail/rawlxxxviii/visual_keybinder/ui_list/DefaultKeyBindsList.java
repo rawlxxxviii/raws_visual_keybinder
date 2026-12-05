@@ -132,7 +132,7 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
         });
 
         if(children().isEmpty()){
-            this.addEntry(new DefaultKeyBindsList.TitleEntry( Component.literal("No results"), Color.DARK_GRAY.getRGB()));
+            this.addEntry(new DefaultKeyBindsList.TitleEntry( Component.translatable("raws_visual_keybinder.list.no_results"), Color.DARK_GRAY.getRGB()));
         }
 
         setScrollAmount(getScrollAmount());
@@ -392,7 +392,7 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
             this.changeButton.setX( p_193926_ + (int)((float)getWidth() * .43F));
             this.changeButton.setY( p_193925_);
             this.changeButton.setWidth( Math.max(40, Math.min(120, (int) ((float)getWidth() *.27F) )) );
-            this.changeButton.setMessage(parentScreen.getKeyMappingToChange() == key ? Component.literal("> ... <") : this.key.getTranslatedKeyMessage());
+            this.changeButton.setMessage(parentScreen.getKeyMappingToChange() == key ? Component.translatable("raws_visual_keybinder.button.listening") : this.key.getTranslatedKeyMessage());
             this.changeButton.setFGColor(key.isUnbound() ? AlternativeKeybindScreen.UNBOUND_COLOR : isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR:16777215);
             this.changeButton.render(guiGraphics, p_193929_, p_193930_, p_193932_);
 
