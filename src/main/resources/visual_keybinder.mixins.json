@@ -12,6 +12,7 @@
     "ControlsScreenMixin"
   ],
   "client": [
+    "KeyboardHandlerMixin",
     "OptionsMixin"
   ],
   "minVersion": "0.8"

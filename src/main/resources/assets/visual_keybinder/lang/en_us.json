@@ -6,6 +6,8 @@
     "key.raws_visual_keybinder.switch_to_preset_3": "Switch to preset 3",
     "key.raws_visual_keybinder.switch_to_preset_4": "Switch to preset 4",
     "key.raws_visual_keybinder.switch_to_preset_5": "Switch to preset 5",
+    "key.raws_visual_keybinder.open_mc_debugger": "Minecraft Debug",
+    "key.raws_visual_keybinder.toggle_ui_visibility": "Toggle Minecraft UI",
     "raws_visual_keybinder.screen.button.raws_visual_keybinder_button": "Visual Keybinder",
     "raws_visual_keybinder.action_result_message.failed_to_get_presets": "Could not find preset %s",
     "raws_visual_keybinder.action_result_message.loading_preset_failed": "Something went wrong loading preset: %s",

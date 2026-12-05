@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -251,18 +250,25 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
 
     @Override
-    public boolean keyPressed(int p_193987_, int p_193988_, int p_193989_) {
-        if (this.keyMappingToChange != null &&
-                !net.minecraftforge.client.settings.KeyModifier.isKeyCodeModifier(
-                        InputConstants.getKey(p_193987_,p_193988_)
-                )
+    public boolean keyPressed(int key, int p_193988_, int p_193989_) {
+        if (
+            this.keyMappingToChange != null
+            && !KeyModifier.isKeyCodeModifier(InputConstants.getKey(key,p_193988_))
         ) {
-            if (p_193987_ == 256) {
+            if (key == 256) {
                 this.keyMappingToChange.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
                 this.options.setKey(this.keyMappingToChange, InputConstants.UNKNOWN);
+            } else if(keyMappingToChange == KeyBinding.TOGGLE_MINECRAFT_DEBUGGER){
+                if(isKeyHardcodedMinecraftDebugKey(key)){
+                    this.keyMappingToChange.setKeyModifierAndCode(KeyModifier.NONE, KeyBinding.TOGGLE_MINECRAFT_DEBUGGER.getDefaultKey());
+                    this.options.setKey(keyMappingToChange, KeyBinding.TOGGLE_MINECRAFT_DEBUGGER.getDefaultKey());
+                }else{
+                    this.keyMappingToChange.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.getKey(key, p_193988_));
+                    this.options.setKey(this.keyMappingToChange, InputConstants.getKey(key, p_193988_));
+                }
             } else {
-                this.keyMappingToChange.setKeyModifierAndCode(KeyUtil.getActiveKeyModifier(), InputConstants.getKey(p_193987_, p_193988_));
-                this.options.setKey(this.keyMappingToChange, InputConstants.getKey(p_193987_, p_193988_));
+                this.keyMappingToChange.setKeyModifierAndCode(KeyUtil.getActiveKeyModifier(), InputConstants.getKey(key, p_193988_));
+                this.options.setKey(this.keyMappingToChange, InputConstants.getKey(key, p_193988_));
             }
 
             this.keyMappingToChange = null;
@@ -273,18 +279,36 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         } else {
             try {
                 // seems to cause NullPointerException on tabbing when last item
-                return super.keyPressed(p_193987_, p_193988_, p_193989_);
+                return super.keyPressed(key, p_193988_, p_193989_);
             }catch (Exception ex){
                 return false;
             }
         }
     }
 
+    private boolean isKeyHardcodedMinecraftDebugKey(int key){ // whether its used as a debugkey KeyboardHandler#handleChunkDebugKeys
+        return key == 65
+            || key == 66
+            || key == 67
+            || key == 68
+            || key == 71
+            || key == 72
+            || key == 73
+            || key == 76
+            || key == 78
+            || key == 80
+            || key == 81
+            || key == 83
+            || key == 84
+            || key == 293
+        ;
+    }
+
     @Override
     public boolean keyReleased(int p_193987_, int p_193988_, int p_193989_) {
         var pressedKey = InputConstants.getKey(p_193987_,p_193988_);
         if (this.keyMappingToChange != null &&
-                net.minecraftforge.client.settings.KeyModifier.isKeyCodeModifier(pressedKey)
+                KeyModifier.isKeyCodeModifier(pressedKey)
         ) {
             this.keyMappingToChange.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.getKey(p_193987_, p_193988_));
             options.setKey(this.keyMappingToChange, pressedKey);

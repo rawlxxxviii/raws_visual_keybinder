@@ -4,6 +4,7 @@ import com.gmail.rawlxxxviii.visual_keybinder.screen.AlternativeKeybindScreen;
 import com.gmail.rawlxxxviii.visual_keybinder.util.FileUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
@@ -22,24 +23,36 @@ public class ClientEvents {
     public static void onClientPlayerTick(PlayerTickEvent event) {
         if ((event.phase == Phase.END) && (event.player instanceof LocalPlayer)) {
 
-            if (KeyBinding.OPEN_SCREEN.consumeClick()) {
-                Minecraft.getInstance().setScreen(new AlternativeKeybindScreen(null, Minecraft.getInstance().options));
+            Minecraft mc = Minecraft.getInstance();
+            while (KeyBinding.OPEN_SCREEN.consumeClick()) {
+                mc.setScreen(new AlternativeKeybindScreen(null, Minecraft.getInstance().options));
             }
-            if (KeyBinding.SWITCH_TO_PRESET_1.consumeClick()) {
+            while (KeyBinding.SWITCH_TO_PRESET_1.consumeClick()) {
                 loadPreset(0);
             }
-            if (KeyBinding.SWITCH_TO_PRESET_2.consumeClick()) {
+            while (KeyBinding.SWITCH_TO_PRESET_2.consumeClick()) {
                 loadPreset(1);
             }
-            if (KeyBinding.SWITCH_TO_PRESET_3.consumeClick()) {
+            while (KeyBinding.SWITCH_TO_PRESET_3.consumeClick()) {
                 loadPreset(2);
             }
-            if (KeyBinding.SWITCH_TO_PRESET_4.consumeClick()) {
+            while (KeyBinding.SWITCH_TO_PRESET_4.consumeClick()) {
                 loadPreset(3);
             }
-            if (KeyBinding.SWITCH_TO_PRESET_5.consumeClick()) {
+            while (KeyBinding.SWITCH_TO_PRESET_5.consumeClick()) {
                 loadPreset(4);
             }
+
+            while (KeyBinding.TOGGLE_MINECRAFT_DEBUGGER.consumeClick()) {
+                mc.options.renderDebug = !mc.options.renderDebug;
+                mc.options.renderDebugCharts = mc.options.renderDebug && Screen.hasShiftDown();
+                mc.options.renderFpsChart = mc.options.renderDebug && Screen.hasAltDown();
+            }
+
+            while (KeyBinding.TOGGLE_MINECRAFT_UI.consumeClick()) {
+                mc.options.hideGui = !mc.options.hideGui;
+            }
+
 
         }
     }

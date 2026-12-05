@@ -21,6 +21,8 @@ public class KeyBinding {
     public static KeyMapping SWITCH_TO_PRESET_3;
     public static KeyMapping SWITCH_TO_PRESET_4;
     public static KeyMapping SWITCH_TO_PRESET_5;
+    public static KeyMapping TOGGLE_MINECRAFT_DEBUGGER;
+    public static KeyMapping TOGGLE_MINECRAFT_UI;
 
 
     static {
@@ -97,6 +99,28 @@ public class KeyBinding {
                         KeyModifier.NONE,
                         InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN,
+                        "key.raws_visual_keybinder.category"
+                )
+        );
+
+        TOGGLE_MINECRAFT_DEBUGGER = createKeyMapping(event,
+                new KeyMapping(
+                        "key.raws_visual_keybinder.open_mc_debugger",
+                        KeyConflictContext.IN_GAME,
+                        KeyModifier.NONE,
+                        InputConstants.Type.KEYSYM,
+                        GLFW.GLFW_KEY_F3,
+                        "key.raws_visual_keybinder.category"
+                )
+        );
+
+        TOGGLE_MINECRAFT_UI = createKeyMapping(event,
+                new KeyMapping(
+                        "key.raws_visual_keybinder.toggle_ui_visibility",
+                        KeyConflictContext.IN_GAME,
+                        KeyModifier.NONE,
+                        InputConstants.Type.KEYSYM,
+                        GLFW.GLFW_KEY_F1,
                         "key.raws_visual_keybinder.category"
                 )
         );
