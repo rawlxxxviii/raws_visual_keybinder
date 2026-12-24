@@ -17,79 +17,137 @@ import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKeyBindsList.Entry> {
-
     private final AlternativeKeybindScreen parentScreen;
-    private final Options options;
+    protected final Options options;
 
-    private String filterKeyName = "";
-    private String filterCategoryName = "";
+    private String categoryFilter = "";
+    private String keyMappingFilter = "";
 
-    public DefaultKeyBindsList(AlternativeKeybindScreen parentScreen, Minecraft minecraft, int width, int height, int y, int itemHeight, Options options) {
-        super(minecraft, width, height, y, itemHeight);
+    private final int left;
+
+    public DefaultKeyBindsList(AlternativeKeybindScreen parentScreen, Minecraft minecraft, int width, int height, int top, int itemHeight, Options options) {
+        super(minecraft, width, height, top, itemHeight);
         this.parentScreen = parentScreen;
         this.options = options;
-
-        refreshEntries();
+        this.left = this.getX();
     }
 
-    public void setFilterKeyName(String filter) {
-        this.filterKeyName = filter == null ? "" : filter.toLowerCase();
-        this.setScrollAmount(0);
-        refreshEntries();
+    public DefaultKeyBindsList(AlternativeKeybindScreen parentScreen, Minecraft minecraft, Options options, int left, int top, int width, int height) {
+        super(minecraft, width, height, top, 20);
+        this.parentScreen = parentScreen;
+        this.options = options;
+        this.left = left;
+        this.setX(left);
+        buildEntries();
     }
 
-    public void setFilterCategoryName(String filter) {
-        this.filterCategoryName = filter == null ? "" : filter.toLowerCase();
-        this.setScrollAmount(0);
-        refreshEntries();
+    public void setFilterCategoryName(String value) {
+        setCategoryFilter(value);
+    }
+
+    public void setFilterKeyName(String value) {
+        setKeyMappingFilter(value);
+    }
+
+    public void setCategoryFilter(String value) {
+        categoryFilter = value == null ? "" : value;
+        buildEntries();
+    }
+
+    public void setKeyMappingFilter(String value) {
+        keyMappingFilter = value == null ? "" : value;
+        buildEntries();
     }
 
     public void refreshEntries() {
-        this.clearEntries();
-        KeyMapping[] keyMappings = ArrayUtils.clone(options.keyMappings);
-        Arrays.sort(keyMappings);
-        KeyMapping.Category currentCategory = null;
-
-        this.addEntry(new TitleEntry(Component.literal("All keybindings"), Color.WHITE.getRGB()));
-
-        for (KeyMapping keyMapping : keyMappings) {
-            Component nameComponent = Component.translatable(keyMapping.getName());
-            Component categoryComponent = keyMapping.getCategory().label();
-
-            if (!filterKeyName.isEmpty() && !nameComponent.getString().toLowerCase().contains(filterKeyName)) {
-                continue;
-            }
-            if (!filterCategoryName.isEmpty() && !categoryComponent.getString().toLowerCase().contains(filterCategoryName)) {
-                continue;
-            }
-
-            if (keyMapping.getCategory() != currentCategory) {
-                currentCategory = keyMapping.getCategory();
-                this.addEntry(new CategoryEntry(categoryComponent));
-            }
-
-            boolean isConflicting = KeyUtil.hasConflict(options.keyMappings, keyMapping);
-            boolean isDefaultConflicting = KeyUtil.hasDefaultConflict(options.keyMappings, keyMapping);
-
-            this.addEntry(new KeyEntry(keyMapping, nameComponent, isConflicting, isDefaultConflicting));
-        }
-
-        this.addEntry(new EmptyEntry());
+        buildEntries();
     }
 
-    @Override
-    protected int scrollBarX() {
-        return this.getRight() - 6;
+    public void onBindingsUpdated() {
+        buildEntries();
+    }
+
+    private boolean isFilterMatch(String value, String filter) {
+        return value.toLowerCase().contains(filter.toLowerCase());
+    }
+
+    private boolean hasFilterMatch(List<String> list, String filter) {
+        for (String s : list) {
+            if (isFilterMatch(s, filter)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void buildEntries() {
+        clearEntries();
+
+        KeyMapping[] allKeyMappings = ArrayUtils.clone(options.keyMappings);
+        Arrays.sort(allKeyMappings);
+
+        Map<KeyMapping.Category, List<KeyMapping>> categoryMappingsGroup = new HashMap<>();
+
+        for (KeyMapping keyMapping : allKeyMappings) {
+            KeyMapping.Category category = keyMapping.getCategory();
+            categoryMappingsGroup.computeIfAbsent(category, k -> new ArrayList<>()).add(keyMapping);
+        }
+
+        categoryMappingsGroup.forEach((category, keyMappings) -> {
+            Component categoryLabel = category.label();
+            if (!categoryFilter.isEmpty() && !isFilterMatch(categoryLabel.getString(), categoryFilter)) {
+                return;
+            }
+
+            if (!keyMappingFilter.isEmpty()
+                    && !hasFilterMatch(
+                            keyMappings.stream().map(x -> Component.translatable(x.getName()).getString()).toList(),
+                            keyMappingFilter
+                    )) {
+                return;
+            }
+
+            this.addEntry(new CategoryEntry(categoryLabel));
+
+            for (KeyMapping keyMapping : keyMappings) {
+                if (keyMappingFilter.isEmpty()
+                        || isFilterMatch(Component.translatable(keyMapping.getName()).getString(), keyMappingFilter)) {
+                    this.addEntry(
+                            new KeyEntry(
+                                    keyMapping,
+                                    Component.translatable(keyMapping.getName()),
+                                    KeyUtil.hasConflict(allKeyMappings, keyMapping),
+                                    KeyUtil.hasDefaultConflict(allKeyMappings, keyMapping)
+                            )
+                    );
+                }
+            }
+
+            this.addEntry(new EmptyEntry());
+        });
+
+        if (children().isEmpty()) {
+            this.addEntry(new TitleEntry(Component.literal("No results"), Color.DARK_GRAY.getRGB()));
+        }
+
+        setScrollAmount(scrollAmount());
     }
 
     @Override
     public int getRowWidth() {
-        return this.width - 12;
+        return width;
+    }
+
+    @Override
+    protected int scrollBarX() {
+        return this.getX() + this.width - 8;
     }
 
     public abstract static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
@@ -106,7 +164,7 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
 
         @Override
         public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
-            guiGraphics.text(minecraft.font, this.name, getContentX() + 5, getContentY() + getContentHeight() - 10, color);
+            guiGraphics.text(minecraft.font, this.name, getContentX() + 5, getContentY() + getContentHeight() - 4, color);
         }
 
         @Override
@@ -143,7 +201,7 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
         }
     }
 
-    public static class EmptyEntry extends Entry {
+    public class EmptyEntry extends Entry {
         public EmptyEntry() {
         }
 
@@ -211,14 +269,14 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
 
         @Override
         public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
-            int x = getContentX();
-            int y = getContentY();
+            int contentX = getContentX();
+            int contentY = getContentY();
             int contentHeight = getContentHeight();
 
-            guiGraphics.text(minecraft.font, this.name, x + 5, y + contentHeight - 10, 16777215);
+            guiGraphics.text(minecraft.font, this.name, contentX + 5, contentY + contentHeight - 10, 16777215);
 
-            this.changeButton.setX(x + (int) ((float) getWidth() * .43F));
-            this.changeButton.setY(y);
+            this.changeButton.setX(contentX + (int) ((float) getWidth() * .43F));
+            this.changeButton.setY(contentY);
             this.changeButton.setWidth(Math.max(40, Math.min(120, (int) ((float) getWidth() * .27F))));
             int changeColor = key.isUnbound() ? AlternativeKeybindScreen.UNBOUND_COLOR : isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR : 16777215;
             Component changeLabel = parentScreen.getKeyMappingToChange() == key ? Component.literal("> ... <") : this.key.getTranslatedKeyMessage();
@@ -227,7 +285,7 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
 
             this.resetButton.setX(this.changeButton.getX() + this.changeButton.getWidth() + 2);
             this.resetButton.setWidth(Math.max(40, Math.min(120, (int) ((float) getWidth() * .23F))));
-            this.resetButton.setY(y);
+            this.resetButton.setY(contentY);
             this.resetButton.active = !this.key.isDefault();
             int resetColor = key.isDefault() ? Color.gray.getRGB() : isDefaultConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR : AlternativeKeybindScreen.RESET_COLOR;
             this.resetButton.setMessage(this.resetButton.getMessage().copy().withColor(resetColor));
@@ -241,7 +299,7 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
 
         @Override
         public List<? extends NarratableEntry> narratables() {
-            return Collections.emptyList();
+            return ImmutableList.of(this.changeButton, this.resetButton);
         }
     }
 }

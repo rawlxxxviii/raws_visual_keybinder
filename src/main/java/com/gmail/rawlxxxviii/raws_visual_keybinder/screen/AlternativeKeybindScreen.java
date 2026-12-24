@@ -250,7 +250,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         InputConstants.Key pressedKey = InputConstants.getKey(event);
         if (this.keyMappingToChange != null && !KeyModifier.isKeyCodeModifier(pressedKey)) {
             KeyMappingExtension ext = (KeyMappingExtension) this.keyMappingToChange;
-            if (event.key() == 256) {
+            if (event.key() == InputConstants.KEY_ESCAPE) {
                 ext.visual_keybinder$setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
             } else {
                 ext.visual_keybinder$setKeyModifierAndCode(KeyModifier.getActiveModifier(), pressedKey);
