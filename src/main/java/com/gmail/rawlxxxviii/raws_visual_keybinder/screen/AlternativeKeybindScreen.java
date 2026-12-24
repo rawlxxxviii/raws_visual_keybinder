@@ -24,8 +24,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.ArrayUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +37,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public class AlternativeKeybindScreen extends OptionsSubScreen {
+
+    private static final Identifier DIRT_BACKGROUND = Identifier.withDefaultNamespace("textures/block/dirt.png");
 
     public static final int CATEGORY_COLOR = new Color(143, 178, 236).getRGB();
     public static final int ACTIVE_COLOR = new Color(31, 176, 255).getRGB();
@@ -267,6 +271,23 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
             } catch (Exception ex) {
                 return false;
             }
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        if (this.minecraft != null && this.minecraft.level != null) {
+            this.extractTransparentBackground(guiGraphics);
+        } else {
+            guiGraphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                DIRT_BACKGROUND,
+                0, 0,
+                0.0F, 0.0F,
+                this.width, this.height,
+                32, 32,
+                0xFF404040
+            );
         }
     }
 
