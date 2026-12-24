@@ -15,14 +15,14 @@ import java.awt.Color;
 public class KeyButton extends ImageButton {
 
     private static final WidgetSprites KEY_BUTTON_WIDGET_SPRITES = new WidgetSprites(
-            Identifier.fromNamespaceAndPath(VisualKeybinderMod.MODID, "key_button"),
-            Identifier.fromNamespaceAndPath(VisualKeybinderMod.MODID, "key_button_highlighted")
+            Identifier.fromNamespaceAndPath("visual_keybinder", "key_button"),
+            Identifier.fromNamespaceAndPath("visual_keybinder", "key_button_highlighted")
     );
     private static final WidgetSprites KEY_BUTTON_WIDGET_SPRITES_WIDE = new WidgetSprites(
-            Identifier.fromNamespaceAndPath(VisualKeybinderMod.MODID, "key_button_wide"),
-            Identifier.fromNamespaceAndPath(VisualKeybinderMod.MODID, "key_button_wide_highlighted")
+            Identifier.fromNamespaceAndPath("visual_keybinder", "key_button_wide"),
+            Identifier.fromNamespaceAndPath("visual_keybinder", "key_button_wide_highlighted")
     );
-    private static final Identifier GUI_TEXTURE = Identifier.fromNamespaceAndPath(VisualKeybinderMod.MODID, "textures/gui/gui.png");
+    private static final Identifier GUI_TEXTURE = Identifier.fromNamespaceAndPath("visual_keybinder", "textures/gui/gui.png");
 
     private final KeyboardLayoutKey keyboardLayoutKey;
     private final AlternativeKeybindScreen parentScreen;
@@ -89,6 +89,7 @@ public class KeyButton extends ImageButton {
 
     private float getDiffX() {
         float scale = getScale();
+
         var centerXOrigin = parentScreen.getLayoutLeft() + parentScreen.getLayoutWidth() / 2;
         var centerXAfterScale = centerXOrigin * scale;
         return centerXOrigin - centerXAfterScale;
@@ -96,6 +97,7 @@ public class KeyButton extends ImageButton {
 
     private float getDiffY() {
         float scale = getScale();
+
         var centerYOrigin = parentScreen.getLayoutTop() + parentScreen.getLayoutHeight() / 2;
         var centerYAfterScale = centerYOrigin * scale;
         return centerYOrigin - centerYAfterScale;

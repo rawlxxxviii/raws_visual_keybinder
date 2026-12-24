@@ -117,6 +117,8 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                 20,
                 options
         ));
+        this.defaultKeyBindsList.setX(defaultListLeft);
+        this.defaultKeyBindsList.refreshEntries();
 
         this.setActiveKeyboardLayout(activeKeyboardLayoutIndex);
 
@@ -154,7 +156,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
             setDetailsList(detailsList.getSelectedKey());
         }
 
-        keyMappingNameFilterEditBox = addWidget(
+        keyMappingNameFilterEditBox = addRenderableWidget(
                 new FilterEditBox(
                         font,
                         defaultListLeft,
@@ -165,7 +167,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                 )
         );
 
-        keyMappingCategoryFilterEditBox = addWidget(
+        keyMappingCategoryFilterEditBox = addRenderableWidget(
                 new FilterEditBox(
                         font,
                         defaultListLeft + (defaultListWidth / 2),
