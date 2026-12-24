@@ -1,18 +1,14 @@
 {
   "required": true,
-  "compatibilityLevel": "JAVA_17",
-  "package": "com.gmail.rawlxxxviii.visual_keybinder.mixin",
-  "refmap": "mixins.visual_keybinder.refmap.json",
+  "minVersion": "0.8",
+  "package": "com.gmail.rawlxxxviii.raws_visual_keybinder.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ControlsScreenMixin",
+    "OptionsMixin",
+    "KeyMappingMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
-  },
-  "server": [
-  ],
-  "mixins": [
-    "ControlsScreenMixin"
-  ],
-  "client": [
-    "OptionsMixin"
-  ],
-  "minVersion": "0.8"
+  }
 }

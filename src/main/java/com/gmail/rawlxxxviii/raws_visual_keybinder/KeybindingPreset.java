@@ -1,4 +1,4 @@
-package com.gmail.rawlxxxviii.visual_keybinder;
+package com.gmail.rawlxxxviii.raws_visual_keybinder;
 
 import java.util.List;
 

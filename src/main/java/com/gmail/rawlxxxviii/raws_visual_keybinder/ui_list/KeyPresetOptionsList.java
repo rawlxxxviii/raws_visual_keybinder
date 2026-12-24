@@ -1,29 +1,23 @@
-package com.gmail.rawlxxxviii.visual_keybinder.ui_list;
+package com.gmail.rawlxxxviii.raws_visual_keybinder.ui_list;
 
-
-import com.gmail.rawlxxxviii.visual_keybinder.KeybindingPreset;
-import com.gmail.rawlxxxviii.visual_keybinder.screen.AlternativeKeybindScreen;
-import com.gmail.rawlxxxviii.visual_keybinder.screen.PresetsScreen;
-import com.gmail.rawlxxxviii.visual_keybinder.util.FileUtil;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.KeybindingPreset;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.screen.AlternativeKeybindScreen;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.screen.PresetsScreen;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.util.FileUtil;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.jetbrains.annotations.Nullable;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.List;
-import java.util.Optional;
 
 public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPresetOptionsList.Entry> {
-
 
     private final PresetsScreen parentScreen;
     protected final Options options;
@@ -31,20 +25,13 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
     private final int left;
 
     public KeyPresetOptionsList(PresetsScreen parentScreen, Minecraft minecraft, Options options, int left, int top, int width, int height) {
-
         super(minecraft, width, height, top, 26);
         this.options = options;
-
         this.height = height;
-
         this.left = left;
-//        this.x0 = left;
-//        this.x1 = width + this.x0;
-
         this.parentScreen = parentScreen;
 
         buildEntries();
-
     }
 
     @Override
@@ -52,26 +39,26 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
         return left;
     }
 
-    private void buildEntries(){
+    private void buildEntries() {
         clearEntries();
 
         var presets = FileUtil.getPresets();
-        if(presets == null){
+        if (presets == null) {
             return;
         }
 
-        for (var a : presets){
-            addEntry(new PresetEntry(a, parentScreen.isPresetActive(a)));
+        for (var preset : presets) {
+            addEntry(new PresetEntry(preset, parentScreen.isPresetActive(preset)));
         }
 
-        addEntry( new EmptyEntry() );
-        addEntry( new ResetAllEntry() );
-        addEntry( new UnbindAllEntry() );
+        addEntry(new EmptyEntry());
+        addEntry(new ResetAllEntry());
+        addEntry(new UnbindAllEntry());
     }
 
-    public void onBindingsUpdated(){
+    public void onBindingsUpdated() {
         buildEntries();
-        setScrollAmount(getScrollAmount());
+        setScrollAmount(scrollAmount());
     }
 
     @Override
@@ -80,16 +67,13 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    protected int scrollBarX() {
         return this.width + this.getRowLeft() - 8;
     }
 
-
-    @OnlyIn(Dist.CLIENT)
     public abstract static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
     }
 
-    @OnlyIn(Dist.CLIENT)
     public class PresetEntry extends Entry {
         private final KeybindingPreset keybindingPreset;
         private final Button saveButton;
@@ -104,28 +88,26 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
             int buttonWidth = 50;
 
             this.saveButton = new Button.Builder(Component.literal("Save"),
-                    (p_193939_) -> parentScreen.savePreset(keybindingPreset.getName()))
-                    .pos(getRight() - (buttonWidth + 5) * 3 , 0)
-                    .size(buttonWidth , 20)
+                    (button) -> parentScreen.savePreset(keybindingPreset.getName()))
+                    .pos(getRight() - (buttonWidth + 5) * 3, 0)
+                    .size(buttonWidth, 20)
                     .build();
             this.saveButton.active = !keybindingPreset.isReadOnly();
 
             this.loadButton = new Button.Builder(Component.literal("Load"),
-                    (p_193939_) -> parentScreen.loadPreset(keybindingPreset.getName()))
+                    (button) -> parentScreen.loadPreset(keybindingPreset.getName()))
                     .pos(getRight() - (buttonWidth + 5) * 2, 0)
-                    .size(buttonWidth , 20)
+                    .size(buttonWidth, 20)
                     .build();
             this.loadButton.active = !isPresetActive;
 
-
             this.deleteButton = new Button.Builder(
                     Component.literal("Delete"),
-                    (p_193935_) -> parentScreen.deletePreset(keybindingPreset.getName())
-                )
-                .pos(getRight() - buttonWidth - 5, 0)
-                .size(buttonWidth, 20)
-                .build()
-            ;
+                    (button) -> parentScreen.deletePreset(keybindingPreset.getName())
+            )
+                    .pos(getRight() - buttonWidth - 5, 0)
+                    .size(buttonWidth, 20)
+                    .build();
             this.deleteButton.active = !keybindingPreset.isReadOnly();
         }
 
@@ -137,163 +119,142 @@ public class KeyPresetOptionsList extends ContainerObjectSelectionList<KeyPreset
             return saveButton;
         }
 
+        @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.saveButton, this.loadButton, this.deleteButton);
         }
 
-        public void render(GuiGraphics guiGraphics, int p_193924_, int p_193925_, int p_193926_, int p_193927_, int p_193928_, int p_193929_, int p_193930_, boolean p_193931_, float p_193932_) {
+        @Override
+        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
+            int y = getContentY();
 
-            guiGraphics.enableScissor(getRowLeft(), getRowTop(0),getRight(), getBottom());
+            guiGraphics.text(
+                    Minecraft.getInstance().font,
+                    Component.literal(this.keybindingPreset.getName()),
+                    getRowLeft() + 5,
+                    y + 6,
+                    isPresetActive ? AlternativeKeybindScreen.ACTIVE_COLOR : Color.white.getRGB()
+            );
 
-                guiGraphics.drawString(
-                        Minecraft.getInstance().font,
-                        Component.literal(this.keybindingPreset.getName()),
-                        getRowLeft() + 5,
-                        getRowTop(p_193924_) + 6,
-                        isPresetActive ? AlternativeKeybindScreen.ACTIVE_COLOR : Color.white.getRGB());
+            this.saveButton.setY(y);
+            this.saveButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
-                this.saveButton.setY(p_193925_);
-                this.saveButton.render(guiGraphics, p_193929_, p_193930_, p_193932_);
+            this.loadButton.setY(y);
+            this.loadButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
-                this.loadButton.setY(p_193925_ );
-                this.loadButton.render(guiGraphics, p_193929_, p_193930_, p_193932_);
-
-                this.deleteButton.setY(p_193925_ );
-                this.deleteButton.setFGColor( this.deleteButton.active ? AlternativeKeybindScreen.DANGER_COLOR : Color.GRAY.getRGB());
-                this.deleteButton.render(guiGraphics, p_193929_, p_193930_, p_193932_);
-
-            guiGraphics.disableScissor();
+            this.deleteButton.setY(y);
+            int deleteColor = this.deleteButton.active ? AlternativeKeybindScreen.DANGER_COLOR : Color.GRAY.getRGB();
+            this.deleteButton.setMessage(Component.literal("Delete").withColor(deleteColor));
+            this.deleteButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         }
-
 
         @Override
         public List<? extends NarratableEntry> narratables() {
             return List.of();
         }
-
     }
 
-
-    @OnlyIn(Dist.CLIENT)
     public class UnbindAllEntry extends Entry {
         private final Button button;
 
         UnbindAllEntry() {
-
             int buttonWidth = 50;
             this.button = new Button.Builder(
                     Component.literal("Unbind"),
-                    (p_193939_) -> parentScreen.unbindAll()
+                    (button) -> parentScreen.unbindAll()
             )
-            .pos(getRight() - (buttonWidth + 5) * 3 , 0)
-            .size(100,20)
-            .build();
+                    .pos(getRight() - (buttonWidth + 5) * 3, 0)
+                    .size(100, 20)
+                    .build();
             this.button.active = parentScreen.hasBoundBindings();
-
         }
 
+        @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.button);
         }
 
-        public void render(GuiGraphics guiGraphics, int p_193924_, int p_193925_, int p_193926_, int p_193927_, int p_193928_, int p_193929_, int p_193930_, boolean p_193931_, float p_193932_) {
-            guiGraphics.enableScissor(getRowLeft(), getRowTop(0), getRight(), getBottom());
+        @Override
+        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
+            int y = getContentY();
 
-            guiGraphics.drawString(
+            guiGraphics.text(
                     Minecraft.getInstance().font,
                     Component.literal("Unbind all keybindings"),
                     getRowLeft() + 5,
-                    getRowTop(p_193924_) + 6,
+                    y + 6,
                     parentScreen.hasBoundBindings() ? Color.LIGHT_GRAY.getRGB() : AlternativeKeybindScreen.ACTIVE_COLOR
             );
 
-            this.button.setY(p_193925_);
-            this.button.render(guiGraphics, p_193929_, p_193930_, p_193932_);
-
-            guiGraphics.disableScissor();
+            this.button.setY(y);
+            this.button.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         }
-
 
         @Override
         public List<? extends NarratableEntry> narratables() {
             return List.of();
         }
-
     }
 
-    @OnlyIn(Dist.CLIENT)
     public class EmptyEntry extends Entry {
-
         EmptyEntry() {
-
         }
 
+        @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of();
         }
 
-        public void render(GuiGraphics poseStack, int p_193924_, int p_193925_, int p_193926_, int p_193927_, int p_193928_, int p_193929_, int p_193930_, boolean p_193931_, float p_193932_) {
-
+        @Override
+        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
         }
-
 
         @Override
         public List<? extends NarratableEntry> narratables() {
             return List.of();
         }
-
     }
 
-
-    @OnlyIn(Dist.CLIENT)
     public class ResetAllEntry extends Entry {
         private final Button button;
 
         ResetAllEntry() {
-
             int buttonWidth = 50;
             this.button = new Button.Builder(
                     Component.literal("Reset"),
-                    (p_193939_) ->parentScreen.resetAll()
+                    (button) -> parentScreen.resetAll()
             )
-            .pos(getRight() - (buttonWidth + 5) * 3 , 0)
-            .size(100 , 20)
-            .build()
-            ;
+                    .pos(getRight() - (buttonWidth + 5) * 3, 0)
+                    .size(100, 20)
+                    .build();
 
             this.button.active = parentScreen.hasNonDefaultBindings();
-
         }
 
+        @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.button);
         }
 
-        public void render(GuiGraphics guiGraphics, int p_193924_, int p_193925_, int p_193926_, int p_193927_, int p_193928_, int p_193929_, int p_193930_, boolean p_193931_, float p_193932_) {
-            guiGraphics.enableScissor(getRowLeft(), getRowTop(0), getRight(), getBottom());
+        @Override
+        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
+            int y = getContentY();
 
-            guiGraphics.drawString(
+            guiGraphics.text(
                     Minecraft.getInstance().font,
                     Component.literal("Reset to defaults"),
                     getRowLeft() + 5,
-                    getRowTop(p_193924_) + 6,
-                     parentScreen.hasNonDefaultBindings() ? Color.LIGHT_GRAY.getRGB() : AlternativeKeybindScreen.ACTIVE_COLOR
+                    y + 6,
+                    parentScreen.hasNonDefaultBindings() ? Color.LIGHT_GRAY.getRGB() : AlternativeKeybindScreen.ACTIVE_COLOR
             );
 
-            this.button.setY(p_193925_);
-            this.button.render(guiGraphics, p_193929_, p_193930_, p_193932_);
-
-            guiGraphics.disableScissor();
+            this.button.setY(y);
+            this.button.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         }
-
 
         @Override
         public List<? extends NarratableEntry> narratables() {
             return List.of();
         }
-
     }
-
-
-
 }

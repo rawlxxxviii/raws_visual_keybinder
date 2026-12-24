@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "license": "${mod_license}",
+  "icon": "assets/visual_keybinder/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.gmail.rawlxxxviii.raws_visual_keybinder.VisualKeybinderMod"
+    ]
+  },
+  "mixins": [
+    "visual_keybinder.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

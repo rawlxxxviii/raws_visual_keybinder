@@ -1,6 +1,6 @@
-package com.gmail.rawlxxxviii.visual_keybinder;
+package com.gmail.rawlxxxviii.raws_visual_keybinder;
 
-import com.gmail.rawlxxxviii.visual_keybinder.screen.AlternativeKeybindScreen;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.screen.AlternativeKeybindScreen;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;

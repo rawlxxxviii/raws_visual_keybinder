@@ -1,40 +1,42 @@
-package com.gmail.rawlxxxviii.visual_keybinder.screen;
+package com.gmail.rawlxxxviii.raws_visual_keybinder.screen;
 
-import com.gmail.rawlxxxviii.visual_keybinder.FilterEditBox;
-import com.gmail.rawlxxxviii.visual_keybinder.KeyBoardLayout;
-import com.gmail.rawlxxxviii.visual_keybinder.KeyButton;
-import com.gmail.rawlxxxviii.visual_keybinder.KeyboardLayoutKey;
-import com.gmail.rawlxxxviii.visual_keybinder.config.ClientConfig;
-import com.gmail.rawlxxxviii.visual_keybinder.ui_list.DefaultKeyBindsList;
-import com.gmail.rawlxxxviii.visual_keybinder.ui_list.KeyDetailsList;
-import com.gmail.rawlxxxviii.visual_keybinder.util.FileUtil;
-import com.gmail.rawlxxxviii.visual_keybinder.util.KeyUtil;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.FilterEditBox;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.KeyBoardLayout;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.KeyButton;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.KeyboardLayoutKey;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.config.ClientConfig;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.ui_list.DefaultKeyBindsList;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.ui_list.KeyDetailsList;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.util.FileUtil;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.util.KeyMappingExtension;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.util.KeyModifier;
+import com.gmail.rawlxxxviii.raws_visual_keybinder.util.KeyUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.client.settings.KeyModifier;
 import org.apache.commons.lang3.ArrayUtils;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.awt.*;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public class AlternativeKeybindScreen extends OptionsSubScreen {
 
-    public static final int CATEGORY_COLOR =
-            new Color(143, 178, 236).getRGB();
+    public static final int CATEGORY_COLOR = new Color(143, 178, 236).getRGB();
     public static final int ACTIVE_COLOR = new Color(31, 176, 255).getRGB();
     public static final int DANGER_COLOR = new Color(230, 96, 96).getRGB();
     public static final int CONFLICT_COLOR = new Color(243, 164, 39).getRGB();
@@ -47,17 +49,15 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     public static final int KEY_BUTTON_HEIGHT = 16;
 
     private DefaultKeyBindsList defaultKeyBindsList;
-
-
     private Button rotateLayoutButton;
 
     private EditBox keyMappingNameFilterEditBox;
     private EditBox keyMappingCategoryFilterEditBox;
 
-    private List<KeyBoardLayout> keyboardLayouts = new ArrayList<>();
+    private final List<KeyBoardLayout> keyboardLayouts = new ArrayList<>();
     private KeyBoardLayout activeKeyboardLayout;
     private int activeKeyboardLayoutIndex = 0;
-    private List<KeyButton> keyButtons = new ArrayList<>();
+    private final List<KeyButton> keyButtons = new ArrayList<>();
 
     private static final int PAGE_PADDING_TOP = 30;
     private static final int FILTERS_HEIGHT = 25;
@@ -66,7 +66,6 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     private static final int PAGE_PADDING_LEFT = 5;
     private static final int PAGE_MID_GAP_HORIZONTAL = 5;
     private static final int PAGE_MID_GAP_VERTICAL = 10;
-
 
     private int defaultListWidth = 30;
     private int defaultListHeight = 30;
@@ -84,9 +83,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     private int detailsListHeight = 30;
 
     private KeyDetailsList detailsList;
-
     private KeyMapping keyMappingToChange;
-
 
     public AlternativeKeybindScreen(Screen screen, Options options) {
         super(screen, options, Component.literal("Visual keybinder"));
@@ -95,8 +92,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-
-        layoutHeight = (int)((height - PAGE_PADDING_TOP - PAGE_PADDING_BOTTOM - PAGE_MID_GAP_VERTICAL) * 0.45);
+        layoutHeight = (int) ((height - PAGE_PADDING_TOP - PAGE_PADDING_BOTTOM - PAGE_MID_GAP_VERTICAL) * 0.45);
         detailsListHeight = (height - layoutHeight - PAGE_PADDING_TOP - PAGE_PADDING_BOTTOM - PAGE_MID_GAP_VERTICAL);
         defaultListHeight = detailsListHeight - FILTERS_HEIGHT;
 
@@ -104,8 +100,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         defaultListTop = PAGE_PADDING_TOP + FILTERS_HEIGHT;
         detailsListTop = PAGE_PADDING_TOP;
 
-
-        detailsListWidth = (int)(width * 0.45  - PAGE_PADDING_LEFT - PAGE_PADDING_RIGHT);
+        detailsListWidth = (int) (width * 0.45 - PAGE_PADDING_LEFT - PAGE_PADDING_RIGHT);
         defaultListWidth = width - detailsListWidth - PAGE_PADDING_LEFT - PAGE_PADDING_RIGHT - PAGE_MID_GAP_HORIZONTAL;
 
         layoutLeft = PAGE_PADDING_LEFT;
@@ -113,54 +108,49 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         detailsListLeft = PAGE_PADDING_LEFT;
         defaultListLeft = detailsListLeft + detailsListWidth + PAGE_MID_GAP_HORIZONTAL;
 
-
         this.defaultKeyBindsList = addWidget(new DefaultKeyBindsList(
-                this, this.minecraft,
-                options,
-                defaultListLeft,
-                defaultListTop,
+                this,
+                this.minecraft,
                 defaultListWidth,
-                defaultListHeight
+                defaultListHeight,
+                defaultListTop,
+                20,
+                options
         ));
-
 
         this.setActiveKeyboardLayout(activeKeyboardLayoutIndex);
 
-
-
         addRenderableWidget(
                 new Button.Builder(
-                    CommonComponents.GUI_DONE,
-                    (button) -> this.minecraft.setScreen(this.lastScreen)
+                        CommonComponents.GUI_DONE,
+                        (button) -> this.minecraft.gui.setScreen(this.lastScreen)
                 )
-                .pos(width / 2 - 50, height - 25)
-                .size(100, 20)
-                .build()
+                        .pos(width / 2 - 50, height - 25)
+                        .size(100, 20)
+                        .build()
         );
 
         addRenderableWidget(
                 new Button.Builder(
-                    Component.literal("Presets").withStyle(ChatFormatting.WHITE),
-                    (button) -> Minecraft.getInstance().setScreen(new PresetsScreen(this, options))
+                        Component.literal("Presets").withStyle(ChatFormatting.WHITE),
+                        (button) -> Minecraft.getInstance().gui.setScreen(new PresetsScreen(this, options))
                 )
-                .pos(5, height - 25)
-                .size(70, 20)
-                .build()
+                        .pos(5, height - 25)
+                        .size(70, 20)
+                        .build()
         );
-
-
 
         rotateLayoutButton = addRenderableWidget(
                 new Button.Builder(
                         Component.empty(),
-                        (button) -> setActiveKeyboardLayout(getActiveKeyboardLayoutIndex()+1)
+                        (button) -> setActiveKeyboardLayout(getActiveKeyboardLayoutIndex() + 1)
                 )
                         .pos(width - 155, height - 25)
                         .size(150, 20)
                         .build()
         );
 
-        if(detailsList != null){
+        if (detailsList != null) {
             setDetailsList(detailsList.getSelectedKey());
         }
 
@@ -187,10 +177,8 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         );
         keyMappingCategoryFilterEditBox.setTextColor(CATEGORY_COLOR);
 
-
-        keyMappingCategoryFilterEditBox.setResponder(defaultKeyBindsList::setCategoryFilter);
-        keyMappingNameFilterEditBox.setResponder(defaultKeyBindsList::setKeyMappingFilter);
-
+        keyMappingCategoryFilterEditBox.setResponder(defaultKeyBindsList::setFilterCategoryName);
+        keyMappingNameFilterEditBox.setResponder(defaultKeyBindsList::setFilterKeyName);
     }
 
     @Override
@@ -208,15 +196,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
     @Override
     protected void addOptions() {
-
     }
-//
-//    @Override
-//    public void tick(){
-//        keyMappingCategoryFilterEditBox.tick();
-//        keyMappingNameFilterEditBox.tick();
-//    }
-
 
     public int getLayoutLeft() {
         return layoutLeft;
@@ -238,12 +218,9 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         return activeKeyboardLayoutIndex;
     }
 
-    private void getKeyboardLayouts(){
-
+    private void getKeyboardLayouts() {
         this.keyboardLayouts.clear();
-        this.keyboardLayouts.addAll(
-                FileUtil.getKeyboardLayoutsFromFile()
-        );
+        this.keyboardLayouts.addAll(FileUtil.getKeyboardLayoutsFromFile());
     }
 
     public KeyBoardLayout getActiveKeyboardLayout() {
@@ -251,12 +228,12 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     }
 
     public void setActiveKeyboardLayout(int index) {
-        if(keyboardLayouts.isEmpty()){
+        if (keyboardLayouts.isEmpty()) {
             this.activeKeyboardLayout = null;
             activeKeyboardLayoutIndex = index;
             return;
         }
-        if(index >= keyboardLayouts.size()){
+        if (index >= keyboardLayouts.size()) {
             index = 0;
         } else if (index < 0) {
             index = keyboardLayouts.size() - 1;
@@ -264,79 +241,73 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         activeKeyboardLayout = keyboardLayouts.get(index);
         activeKeyboardLayoutIndex = index;
         createLayoutButtons(this.activeKeyboardLayout);
-
     }
 
-
     @Override
-    public boolean keyPressed(int p_193987_, int p_193988_, int p_193989_) {
-        if (this.keyMappingToChange != null &&
-                !KeyModifier.isKeyCodeModifier(
-                        InputConstants.getKey(p_193987_,p_193988_)
-                )
-        ) {
-            if (p_193987_ == 256) {
-                this.keyMappingToChange.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
-                this.options.setKey(this.keyMappingToChange, InputConstants.UNKNOWN);
+    public boolean keyPressed(KeyEvent event) {
+        InputConstants.Key pressedKey = InputConstants.getKey(event);
+        if (this.keyMappingToChange != null && !KeyModifier.isKeyCodeModifier(pressedKey)) {
+            KeyMappingExtension ext = (KeyMappingExtension) this.keyMappingToChange;
+            if (event.key() == 256) {
+                ext.visual_keybinder$setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
             } else {
-                this.keyMappingToChange.setKeyModifierAndCode(KeyUtil.getActiveKeyModifier(), InputConstants.getKey(p_193987_, p_193988_));
-                this.options.setKey(this.keyMappingToChange, InputConstants.getKey(p_193987_, p_193988_));
+                ext.visual_keybinder$setKeyModifierAndCode(KeyModifier.getActiveModifier(), pressedKey);
             }
+            this.options.save();
 
             this.keyMappingToChange = null;
-
             KeyMapping.resetMapping();
             onBindingsChanged();
             return true;
         } else {
             try {
-                // seems to cause NullPointerException on tabbing when last item
-                return super.keyPressed(p_193987_, p_193988_, p_193989_);
-            }catch (Exception ex){
+                return super.keyPressed(event);
+            } catch (Exception ex) {
                 return false;
             }
         }
     }
 
     @Override
-    public boolean keyReleased(int p_193987_, int p_193988_, int p_193989_) {
-        var pressedKey = InputConstants.getKey(p_193987_,p_193988_);
-        if (this.keyMappingToChange != null &&
-                KeyModifier.isKeyCodeModifier(pressedKey)
-        ) {
-            this.keyMappingToChange.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.getKey(p_193987_, p_193988_));
-            options.setKey(this.keyMappingToChange, pressedKey);
+    public boolean keyReleased(KeyEvent event) {
+        InputConstants.Key pressedKey = InputConstants.getKey(event);
+        if (this.keyMappingToChange != null && KeyModifier.isKeyCodeModifier(pressedKey)) {
+            KeyMappingExtension ext = (KeyMappingExtension) this.keyMappingToChange;
+            ext.visual_keybinder$setKeyModifierAndCode(KeyModifier.NONE, pressedKey);
+            this.options.save();
             this.keyMappingToChange = null;
             KeyMapping.resetMapping();
 
             onBindingsChanged();
             return true;
         } else {
-            return super.keyReleased(p_193987_, p_193988_, p_193989_);
+            return super.keyReleased(event);
         }
     }
 
     @Override
-    public boolean mouseClicked(double p_193983_, double p_193984_, int p_19394_) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (this.keyMappingToChange != null) {
-            this.keyMappingToChange.setKeyModifierAndCode(KeyUtil.getActiveKeyModifier(), InputConstants.Type.MOUSE.getOrCreate(p_19394_));
-            this.options.setKey(this.keyMappingToChange, InputConstants.Type.MOUSE.getOrCreate(p_19394_));
+            InputConstants.Key mouseKey = InputConstants.Type.MOUSE.getOrCreate(event.button());
+            KeyMappingExtension ext = (KeyMappingExtension) this.keyMappingToChange;
+            ext.visual_keybinder$setKeyModifierAndCode(KeyUtil.getActiveKeyModifier(), mouseKey);
+            this.options.save();
             this.keyMappingToChange = null;
             KeyMapping.resetMapping();
             onBindingsChanged();
             return true;
         } else {
-            return super.mouseClicked(p_193983_, p_193984_, p_19394_);
+            return super.mouseClicked(event, isDoubleClick);
         }
     }
 
     @Override
-    public void setFocused(@Nullable GuiEventListener p_94677_) {
+    public void setFocused(@Nullable GuiEventListener listener) {
         var currentFocused = getFocused();
-        if(currentFocused instanceof EditBox editBox && !currentFocused.equals(p_94677_)){
+        if (currentFocused instanceof EditBox editBox && !currentFocused.equals(listener)) {
             editBox.setFocused(false);
         }
-        super.setFocused(p_94677_);
+        super.setFocused(listener);
     }
 
     public KeyMapping getKeyMappingToChange() {
@@ -351,48 +322,38 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
         return detailsList;
     }
 
-    public void onBindingsChanged(){
-        if(this.detailsList != null){
+    public void onBindingsChanged() {
+        if (this.detailsList != null) {
             detailsList.onBindingsUpdated();
         }
-        defaultKeyBindsList.onBindingsUpdated();
+        defaultKeyBindsList.refreshEntries();
     }
 
-
-    public KeyMapping[] getKeyMappings(KeyboardLayoutKey key){
-        return Arrays.stream(ArrayUtils.clone(options.keyMappings)).filter(x->
-                x.getKey().getValue() == key.getKey().getValue()
-                ||
-                x.getKeyModifier().matches(key.getKey())
-        ).toArray(KeyMapping[]::new);
+    public KeyMapping[] getKeyMappings(KeyboardLayoutKey key) {
+        return Arrays.stream(ArrayUtils.clone(options.keyMappings)).filter(x -> {
+            KeyMappingExtension ext = (KeyMappingExtension) x;
+            return ext.visual_keybinder$getKey().getValue() == key.getKey().getValue()
+                || ext.visual_keybinder$getKeyModifier().matches(key.getKey());
+        }).toArray(KeyMapping[]::new);
     }
 
-    private void createLayoutButtons(KeyBoardLayout keyboardLayout){
-
-
-        keyButtons.forEach(item->{
-            removeWidget(item);
-        });
+    private void createLayoutButtons(KeyBoardLayout keyboardLayout) {
+        keyButtons.forEach(this::removeWidget);
         keyButtons.clear();
 
-
-        keyboardLayout.getKeyboardLayoutKeys().forEach(item->{
-
+        keyboardLayout.getKeyboardLayoutKeys().forEach(item -> {
             var btn = new KeyButton(
                     this,
                     keyboardLayout,
                     item,
                     layoutLeft + item.getX()
-                            + (layoutWidth / 2 -  keyboardLayout.getWidth() / 2) // center to center
-                            - keyboardLayout.getMinX() // set min to 0
-                    ,
+                            + (layoutWidth / 2 - keyboardLayout.getWidth() / 2)
+                            - keyboardLayout.getMinX(),
                     layoutTop + item.getY()
-                            + (layoutHeight / 2 - keyboardLayout.getHeight() / 2) // center to center
-                            - keyboardLayout.getMinY()
-                    ,
-                    (x)->{
-
-                        if(detailsList != null){
+                            + (layoutHeight / 2 - keyboardLayout.getHeight() / 2)
+                            - keyboardLayout.getMinY(),
+                    (x) -> {
+                        if (detailsList != null) {
                             if (detailsList.getSelectedKey().getKey().getValue() == item.getKey().getValue()) {
                                 removeWidget(detailsList);
                                 detailsList = null;
@@ -401,7 +362,6 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
                         }
 
                         setDetailsList(item);
-
                     }
             );
 
@@ -410,7 +370,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     }
 
     public void setDetailsList(KeyboardLayoutKey keyboardLayoutKey) {
-        if(detailsList != null){
+        if (detailsList != null) {
             removeWidget(detailsList);
         }
         detailsList = addWidget(new KeyDetailsList(
@@ -426,130 +386,85 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float p_193994_) {
-        super.render(guiGraphics, mouseX, mouseY, p_193994_);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         guiGraphics.fillGradient(
-                0, height - 30,
-                width,height,
-                new Color(0,0,0,120).getRGB(),
-                new Color(0,0,0,120).getRGB()
+            0, height - 30,
+            width, height,
+            new Color(0, 0, 0, 120).getRGB(),
+            new Color(0, 0, 0, 120).getRGB()
         );
 
-        if(this.detailsList != null){
-           detailsList.render(guiGraphics, mouseX, mouseY, p_193994_);
+        if (this.detailsList != null) {
+            this.detailsList.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        this.defaultKeyBindsList.render(guiGraphics, mouseX, mouseY, p_193994_);
+        this.defaultKeyBindsList.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.drawCenteredString( this.font, this.title, this.width / 2, 8, 16777215);
+        guiGraphics.centeredText(this.font, this.title, this.width / 2, 8, 16777215);
 
-        if(activeKeyboardLayout == null){
+        if (activeKeyboardLayout == null) {
             rotateLayoutButton.setMessage(Component.literal(keyboardLayouts.isEmpty() ? "No layouts.." : "Select layout"));
-        }else{
+        } else {
             rotateLayoutButton.setMessage(Component.literal(activeKeyboardLayout.getName().getString())
-                    .append(" " + (getActiveKeyboardLayoutIndex() + 1) + "/" + keyboardLayouts.size() ));
+                .append(" " + (getActiveKeyboardLayoutIndex() + 1) + "/" + keyboardLayouts.size()));
         }
-        rotateLayoutButton.render(guiGraphics, mouseX, mouseY, p_193994_);
+        rotateLayoutButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
-        if(this.getDetailsList() == null){
-            renderNoSelectionInfo(guiGraphics, mouseX, mouseY, p_193994_);
+        if (this.detailsList == null) {
+            renderNoSelectionInfo(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        if(ClientConfig.displayLayoutButtonTooltips.get()){
+        if (ClientConfig.displayLayoutButtonTooltips) {
             keyButtons.forEach(keyButton -> {
-                if(keyButton.isHovered()){
+                if (keyButton.isHovered()) {
                     List<Component> componentList = new ArrayList<>();
                     componentList.add(keyButton.getMessage());
 
                     var keyMappings = keyButton.getKeymappings();
 
-                    if(keyMappings.length == 0){
-                        componentList.add(Component.literal( "No bindings").withStyle(ChatFormatting.DARK_GRAY));
-                    }else{
+                    if (keyMappings.length == 0) {
+                        componentList.add(Component.literal("No bindings").withStyle(ChatFormatting.DARK_GRAY));
+                    } else {
                         componentList.add(Component.literal(""));
-                        for (var keymapping : keyMappings){
+                        for (var keymapping : keyMappings) {
                             componentList.add(Component.literal(" - ").append(Component.translatable(keymapping.getName()))
-                                    .withStyle(KeyUtil.hasConflict(keyMappings, keymapping) ? ChatFormatting.GOLD: ChatFormatting.GRAY));
+                                .withStyle(KeyUtil.hasConflict(keyMappings, keymapping) ? ChatFormatting.GOLD : ChatFormatting.GRAY));
                         }
                     }
-                    guiGraphics.renderComponentTooltip(font,componentList,mouseX,mouseY);
+                    guiGraphics.setComponentTooltipForNextFrame(font, componentList, mouseX, mouseY);
                 }
             });
         }
-
-        if(ClientConfig.displayChangeAndResetButtonTooltips.get()){
-            if(detailsList != null){
-                detailsList.getChildAt(mouseX,mouseY).ifPresent(x->{
-                    if(x instanceof KeyDetailsList.KeyInfoEntry keyInfoEntry){
-                        if(keyInfoEntry.getResetButton().isHoveredOrFocused()){
-                            guiGraphics. renderTooltip(font,Component.translatable("controls.reset"),mouseX,mouseY);
-                        } else if (keyInfoEntry.getChangeButton().isHoveredOrFocused()) {
-                            guiGraphics.renderTooltip(font,Component.literal("Change binding"),mouseX,mouseY);
-                        }
-                    }
-                });
-            }
-            defaultKeyBindsList.getChildAt(mouseX,mouseY).ifPresent(x->{
-                if(x instanceof DefaultKeyBindsList.KeyEntry keyInfoEntry){
-                    if(keyInfoEntry.getResetButton().isHoveredOrFocused()){
-                        guiGraphics.renderTooltip(font,Component.translatable("controls.reset"),mouseX,mouseY);
-                    } else if (keyInfoEntry.getChangeButton().isHoveredOrFocused()) {
-                        guiGraphics.renderTooltip(font,Component.literal("Change binding"),mouseX,mouseY);
-                    }
-                }
-            });
-        }
-
-        this.keyMappingNameFilterEditBox.render(guiGraphics, mouseX, mouseY, p_193994_);
-        if(this.keyMappingNameFilterEditBox.getValue().isEmpty()){
-            guiGraphics.drawString(
-                    font,
-                    Component.literal("Filter name"),
-                    defaultListLeft + 4,
-                    PAGE_PADDING_TOP + 6,
-                    Color.darkGray.getRGB()
-            );
-        }
-        this.keyMappingCategoryFilterEditBox.render(guiGraphics, mouseX, mouseY, p_193994_);
-        if(this.keyMappingCategoryFilterEditBox.getValue().isEmpty()){
-            guiGraphics.drawString(
-                    font,
-                    Component.literal("Filter category "),
-                    defaultListLeft + (defaultListWidth / 2) + 4,
-                    PAGE_PADDING_TOP + 6,
-                    Color.darkGray.getRGB()
-            );
-        }
-
     }
 
-
-    public void renderNoSelectionInfo(GuiGraphics guiGraphics, int p_193992_, int p_193993_, float p_193994_) {
-        guiGraphics.drawString(
+    public void renderNoSelectionInfo(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.text(
             font,
             Component.literal("Select a key to view/edit bindings"),
             detailsListLeft + 10,
-            defaultListTop + 30 ,
+            defaultListTop + 30,
             Color.GRAY.getRGB()
         );
     }
 
-    private boolean hasNonDefaultBindings(){
-        for(KeyMapping keymapping : this.options.keyMappings) {
+
+    private boolean hasNonDefaultBindings() {
+        for (KeyMapping keymapping : this.options.keyMappings) {
             if (!keymapping.isDefault()) {
-                return  true;
-            }
-        }
-        return false;
-    }
-    private boolean hasBoundBindings(){
-        for(KeyMapping keymapping : this.options.keyMappings) {
-            if (!keymapping.isUnbound()) {
-                return  true;
+                return true;
             }
         }
         return false;
     }
 
+    private boolean hasBoundBindings() {
+        for (KeyMapping keymapping : this.options.keyMappings) {
+            if (!keymapping.isUnbound()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
