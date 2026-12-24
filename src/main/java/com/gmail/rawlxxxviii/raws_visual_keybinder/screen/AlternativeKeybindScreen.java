@@ -276,19 +276,15 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (this.minecraft != null && this.minecraft.level != null) {
-            this.extractTransparentBackground(guiGraphics);
-        } else {
-            guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
-                DIRT_BACKGROUND,
-                0, 0,
-                0.0F, 0.0F,
-                this.width, this.height,
-                32, 32,
-                0xFF404040
-            );
-        }
+        guiGraphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            DIRT_BACKGROUND,
+            0, 0,
+            0.0F, 0.0F,
+            this.width, this.height,
+            32, 32,
+            0xFF404040
+        );
     }
 
     @Override
@@ -410,8 +406,6 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-
         guiGraphics.fillGradient(
             0, height - 30,
             width, height,
@@ -419,13 +413,15 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
             new Color(0, 0, 0, 120).getRGB()
         );
 
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+
         if (this.detailsList != null) {
             this.detailsList.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         }
 
         this.defaultKeyBindsList.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.centeredText(this.font, this.title, this.width / 2, 8, 16777215);
+        guiGraphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
 
         if (activeKeyboardLayout == null) {
             rotateLayoutButton.setMessage(Component.literal(keyboardLayouts.isEmpty() ? "No layouts.." : "Select layout"));
