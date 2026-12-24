@@ -273,12 +273,12 @@ public class DefaultKeyBindsList extends ContainerObjectSelectionList<DefaultKey
             int contentY = getContentY();
             int contentHeight = getContentHeight();
 
-            guiGraphics.text(minecraft.font, this.name, contentX + 5, contentY + contentHeight - 10, 16777215);
+            guiGraphics.text(minecraft.font, this.name, contentX + 5, contentY + contentHeight - 10, 0xFFFFFFFF);
 
             this.changeButton.setX(contentX + (int) ((float) getWidth() * .43F));
             this.changeButton.setY(contentY);
             this.changeButton.setWidth(Math.max(40, Math.min(120, (int) ((float) getWidth() * .27F))));
-            int changeColor = key.isUnbound() ? AlternativeKeybindScreen.UNBOUND_COLOR : isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR : 16777215;
+            int changeColor = key.isUnbound() ? AlternativeKeybindScreen.UNBOUND_COLOR : isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR : 0xFFFFFFFF;
             Component changeLabel = parentScreen.getKeyMappingToChange() == key ? Component.literal("> ... <") : this.key.getTranslatedKeyMessage();
             this.changeButton.setMessage(changeLabel.copy().withColor(changeColor));
             this.changeButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);

@@ -90,7 +90,7 @@ public class AlternativeKeybindScreen extends OptionsSubScreen {
     private KeyMapping keyMappingToChange;
 
     public AlternativeKeybindScreen(Screen screen, Options options) {
-        super(screen, options, Component.literal("Visual keybinder"));
+        super(screen, options, Component.translatable("key.category.raws_visual_keybinder.raws_visual_keybinder"));
         getKeyboardLayouts();
     }
 

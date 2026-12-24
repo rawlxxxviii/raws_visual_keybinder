@@ -11,7 +11,7 @@ public class KeyBinding {
             Identifier.fromNamespaceAndPath(VisualKeybinderMod.MODID, "raws_visual_keybinder")
     );
 
-    public static final String KEY_OPEN_VISUAL_KEYBIND_SCREEN = "key.raws_visual_keybinder.open_visual_keybind_screen";
+    public static final String KEY_OPEN_VISUAL_KEYBIND_SCREEN = "key.raws_visual_keybinder.open_screen";
     public static final String KEY_SWITCH_TO_PRESET_1 = "key.raws_visual_keybinder.switch_to_preset_1";
     public static final String KEY_SWITCH_TO_PRESET_2 = "key.raws_visual_keybinder.switch_to_preset_2";
     public static final String KEY_SWITCH_TO_PRESET_3 = "key.raws_visual_keybinder.switch_to_preset_3";

@@ -177,7 +177,7 @@ public class KeyDetailsList extends ContainerObjectSelectionList<KeyDetailsList.
             int y = getContentY();
             int contentHeight = getContentHeight();
 
-            guiGraphics.text(minecraft.font, this.name, x + 5, y + contentHeight - 10, 16777215);
+            guiGraphics.text(minecraft.font, this.name, x + 5, y + contentHeight - 10, 0xFFFFFFFF);
 
             if (ClientConfig.displayConflictContext) {
                 KeyConflictContext context = ((KeyMappingExtension) this.key).visual_keybinder$getKeyConflictContext();
@@ -194,7 +194,7 @@ public class KeyDetailsList extends ContainerObjectSelectionList<KeyDetailsList.
             this.changeButton.setX(x + (int) ((float) getWidth() * .43F));
             this.changeButton.setY(y);
             this.changeButton.setWidth(Math.max(40, Math.min(120, (int) ((float) getWidth() * .27F))));
-            int changeColor = key.isUnbound() ? AlternativeKeybindScreen.UNBOUND_COLOR : isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR : 16777215;
+            int changeColor = key.isUnbound() ? AlternativeKeybindScreen.UNBOUND_COLOR : isConflicting ? AlternativeKeybindScreen.CONFLICT_COLOR : 0xFFFFFFFF;
             Component changeLabel = parentScreen.getKeyMappingToChange() == key ? Component.literal("> ... <") : this.key.getTranslatedKeyMessage();
             this.changeButton.setMessage(changeLabel.copy().withColor(changeColor));
             this.changeButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);

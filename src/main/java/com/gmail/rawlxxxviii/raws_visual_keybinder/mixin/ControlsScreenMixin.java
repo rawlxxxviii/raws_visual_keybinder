@@ -1,6 +1,7 @@
 package com.gmail.rawlxxxviii.raws_visual_keybinder.mixin;
 
 import com.gmail.rawlxxxviii.raws_visual_keybinder.screen.AlternativeKeybindScreen;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
@@ -23,7 +24,8 @@ public abstract class ControlsScreenMixin extends OptionsSubScreen {
         if (this.list != null) {
             this.list.addSmall(
                     Button.builder(
-                            Component.translatable("controls.raws_visual_keybinder.open_screen"),
+                            Component.translatable("gui.button.raws_visual_keybinder.open_screen")
+                                .withStyle(ChatFormatting.YELLOW),
                             button -> this.minecraft.gui.setScreen(new AlternativeKeybindScreen(this, this.options))
                     ).build(),
                     null
